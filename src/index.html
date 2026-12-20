@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridge setup for Sendspin</title>
+<style>
+:root{font:16px/1.45 system-ui,sans-serif;color:#162d30;background:#f6f7f1}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+header{background:#112d30;color:white}
+main,.wrap{max-width:640px;margin:auto;padding:0 22px}
+.wrap{padding-block:30px}
+.top,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top{font-size:.79rem;letter-spacing:.14em;color:#c4fe7a;font-weight:750}
+h1{font-size:clamp(1.65rem,7vw,2.35rem);letter-spacing:-.05em;margin-top:10px;text-wrap:balance}
+h2,summary{font-size:1.18rem;letter-spacing:-.02em;font-weight:680}
+section,details{padding:24px 0;border-bottom:1px solid #c8d1cc}
+p,small{color:#486062;overflow-wrap:anywhere}
+p{margin:8px 0 15px}
+small{display:block;font-size:.88rem;margin-top:4px}
+#network{color:#d1e5df;font:14px/1.4 monospace;margin:8px 0 0}
+input,button{font:inherit;color:inherit;border-radius:8px;padding:11px 14px}
+input{display:block;background:white;width:100%;border:1px solid #8a9c99;margin-top:6px}
+label{display:block;margin:16px 0;font-weight:550;font-size:.92rem;min-width:0}
+input{font-size:1rem;font-weight:400}
+button{cursor:pointer;background:#086860;border:0;color:white;font-weight:630}
+button:hover{background:#064a48}
+button:disabled{opacity:.58;cursor:wait}
+:focus-visible{outline:3px solid #cf6900;outline-offset:3px}
+summary{cursor:pointer}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 95px;gap:12px}
+.grid label{margin:0}
+#message:not(:empty),#lost:not(:empty){padding:13px 15px;color:#812e05;background:#ffead5;border-radius:8px;margin:18px 0}
+#code:not(:empty){display:block;font:700 2.15rem monospace;letter-spacing:.13em;margin:8px 0 14px}
+#devices .row{padding-top:16px}
+#devices span{min-width:0;flex:1;overflow-wrap:anywhere}
+#forget{color:#8e361a;background:#fae4db}
+#bt,#player{font-weight:600;color:#086860;font-size:.96rem}
+#updateStatus.available{color:#086860;font-weight:600}
+#updateError{color:#812e05}
+progress{display:block;width:100%;accent-color:#086860}
+[hidden]{display:none!important}
+</style>
+<header><div class="wrap">
+<div class="top">ESP32-S31<svg width="110" height="30" viewBox="0 0 110 30" aria-hidden="true"><path stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M3 14v2m8-7v12m8-18v24m8-15v6m8-10v14m8-17v20m8-12v4m8-5v6m8-14v22m8-18v14m8-11v8m8-17v26m8-18v10m8-7v4"/></svg></div>
+<h1 id="model">Bridge setup for Sendspin</h1>
+<p id="network">Connecting to the bridge…</p></div></header>
+<main>
+<div id="lost" role="status"></div><div id="message" role="alert"></div>
+<div id="panel" hidden>
+<div id="audio">
+<section>
+<div class="row"><h2>Sendspin input</h2><span id="player" role="status"></span></div>
+<p id="server"></p>
+<output id="code"></output>
+<div id="pairHelp">
+<button id="pair">Allow pairing for 5 minutes</button>
+<small>Choose Pair device on your server, then enter the code shown here.</small>
+</div>
+</section>
+<section>
+<div class="row"><h2>Bluetooth output</h2><span id="bt" role="status"></span></div>
+<p id="hint"></p>
+<button id="scan">Scan for devices</button>
+<button id="forget">Forget device</button>
+<div id="devices"></div>
+</section>
+</div>
+<details id="settings">
+<summary>Wi-Fi &amp; Sendspin settings</summary>
+<form id="config">
+<small id="setupNotice">Setup Wi-Fi is open. Enter your home Wi-Fi details in a private place.</small>
+<label>Wi-Fi network<input name="ssid" maxlength="32" required autocapitalize="none" spellcheck="false"></label>
+<label>Wi-Fi password<input name="password" type="password" minlength="8" maxlength="63" autocomplete="new-password"></label>
+<div class="grid">
+<label>Sendspin server<input name="host" required maxlength="128" placeholder="192.168.1.100" pattern="[a-zA-Z0-9.\-]+" autocapitalize="none" spellcheck="false"></label>
+<label>Port<input name="port" type="number" min="1" max="65535" required></label>
+</div>
+<small>Use an IP address or hostname. Music Assistant usually uses port 8927.</small>
+<button id="save">Save and restart</button>
+</form>
+</details>
+<section>
+<div class="row"><h2>Firmware</h2><span id="version"></span></div>
+<p id="updateStatus" role="status"></p>
+<progress id="progress" aria-label="Firmware installation" max="100" hidden></progress>
+<button id="update" disabled>Check for updates</button>
+<small id="updateError" role="alert"></small>
+</section>
+</div>
+<section id="restart" hidden><h2>Settings saved</h2>
+<p>After the bridge restarts, join your home Wi-Fi and open <a id="link"></a>. You can also find its IP address in your router’s device list.</p>
+<p>If it can’t connect within 30 seconds, the setup network opens for 10 minutes. Rejoin it and open 192.168.4.1 to check the settings.</p>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const fields = $('config').elements;
+let timer, first = true, ssid, lastList = '', scanning = false, stopped = false;
+let updatePending = false;
+async function request(data) {
+  const options = {signal:AbortSignal.timeout(8000)};
+  if (data) {
+    options.method = 'POST';
+    options.headers = {'Content-Type':'application/json'};
+    options.body = JSON.stringify(data);
+  }
+  const response = await fetch('/api', options);
+  if (!response.ok) throw Error(await response.text());
+  if (!data) return response.json();
+}
+function showUpdate({current, latest, state, message, progress}, online) {
+  const available = state === 'available' && online;
+  const busy = state === 'installing' || state === 'restarting';
+  const button = $('update');
+  $('version').textContent = current;
+  $('updateStatus').classList.toggle('available', available);
+  const status = available ? `Version ${latest} is available.` :
+    !online && !busy ? 'Connect the bridge to Wi-Fi to check for updates.' : message;
+  if ($('updateStatus').textContent !== status) $('updateStatus').textContent = status;
+  $('progress').hidden = state !== 'installing';
+  if (progress >= 0) $('progress').value = progress;
+  else $('progress').removeAttribute('value');
+  $('save').disabled = busy || updatePending;
+  button.hidden = busy;
+  button.disabled = !online || updatePending || state === 'checking' || busy;
+  button.textContent = available ? 'Install update' : 'Check for updates';
+  button.dataset.version = available ? latest : '';
+}
+function show(s) {
+  $('panel').hidden = false;
+  $('network').textContent = s.name + ' · ' + (s.online ? s.ssid : 'Setup Wi-Fi');
+  $('setupNotice').hidden = s.online;
+  $('audio').hidden = !s.host;
+  showUpdate(s.update, s.online);
+  if (first) {
+    $('model').textContent = s.model;
+    document.title = s.model;
+    first = false;
+    ssid = s.ssid;
+    for (const name of ['ssid','host','port']) fields[name].value = s[name];
+    fields.password.placeholder = ssid ? 'Leave blank to keep current password' : '';
+    fields.ssid.oninput();
+    $('settings').open = !s.host || !s.online;
+    $('link').href = $('link').textContent = 'http://' + s.name + '.local/';
+  }
+  $('server').textContent = s.host + ':' + s.port;
+  $('player').textContent = s.player;
+  $('code').textContent = s.code;
+  $('pairHelp').hidden = !!s.code || ['Ready','Playing','Paired, waiting for Bluetooth','Paired, enable Speaker or Bluetooth'].includes(s.player);
+  $('pair').disabled = !s.online || s.player === 'Pairing open';
+  $('bt').textContent = s.bt === 'Streaming' ? 'Audio link active' : s.bt;
+  $('forget').hidden = !s.target;
+  $('forget').disabled = s.bt === 'Forgetting';
+  $('scan').hidden = !!s.target;
+  $('scan').disabled = !['Idle','Storage error'].includes(s.bt);
+  if (s.bt === 'Scanning') scanning = true;
+  $('hint').textContent = (s.targetName ? s.targetName + ' · ' + s.target : s.target) || (s.bt === 'Scanning' ? 'Searching for nearby Bluetooth devices…' :
+    scanning && !s.devices.length ? 'Nothing found. Check pairing mode and try again.' :
+    'Put your speaker or headphones in pairing mode, then scan and select them.');
+  const list = JSON.stringify([s.target,s.devices]);
+  if (lastList === list) return;
+  lastList = list;
+  $('devices').replaceChildren();
+  if (!s.target) for (const device of s.devices) {
+    const row = document.createElement('div'), label = document.createElement('span');
+    const address = document.createElement('small'), button = document.createElement('button');
+    row.className = 'row';
+    label.textContent = device.name || 'Unnamed device';
+    address.textContent = device.address;
+    label.append(address);
+    button.textContent = 'Connect';
+    button.onclick = () => act('connect',{address:device.address});
+    row.append(label,button);
+    $('devices').append(row);
+  }
+}
+fields.ssid.oninput = () => fields.password.required = !ssid || fields.ssid.value !== ssid;
+async function refresh() {
+  clearTimeout(timer);
+  try {
+    const s = await request();
+    if (!stopped) show(s);
+    $('lost').textContent = '';
+  } catch {
+    if (stopped) return;
+    $('update').disabled = true;
+    $('lost').textContent = 'Bridge unavailable. Retrying…';
+  }
+  if (!stopped) timer = setTimeout(refresh, 2000);
+}
+async function act(action,values={}) {
+  $('message').textContent = '';
+  try {
+    await request({action,...values});
+    if (action === 'save') {
+      stopped = true;
+      clearTimeout(timer);
+      $('panel').hidden = true;
+      $('restart').hidden = false;
+      fields.password.value = '';
+    } else await refresh();
+  } catch(e) { $('message').textContent = e.message; }
+}
+$('config').onsubmit = e => {
+  e.preventDefault();
+  const values = Object.fromEntries(new FormData(e.target));
+  act('save',{...values,host:values.host.trim(),port:+values.port});
+};
+$('pair').onclick = () => act('pair');
+$('scan').onclick = () => act('scan');
+$('forget').onclick = () => { if (confirm('Disconnect and forget this Bluetooth device?')) act('forget'); };
+$('update').onclick = async () => {
+  const version = $('update').dataset.version;
+  if (version && !confirm(`Install version ${version}? Playback will stop and the bridge will restart. Keep it powered on.`)) return;
+  $('updateError').textContent = '';
+  updatePending = true;
+  $('update').disabled = $('save').disabled = true;
+  try {
+    await request(version ? {action:'installUpdate',version} : {action:'checkUpdate'});
+  } catch (e) {
+    $('updateError').textContent = e.message;
+  }
+  updatePending = false;
+  await refresh();
+};
+refresh();
+</script>
+</html>

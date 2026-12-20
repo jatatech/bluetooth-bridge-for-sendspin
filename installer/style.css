@@ -1,0 +1,97 @@
+:root {
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #112d30;
+  background: #f6f7f1;
+  --esp-tools-button-color: #086860;
+  --esp-tools-primary-color: #086860;
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, p { margin: 0 }
+.wrap { max-width: 980px; margin: auto; padding-inline: clamp(20px, 5vw, 44px) }
+header { background: #112d30 url("wave.svg") right center / max(47%, 520px) 100% no-repeat; color: white }
+header .wrap { padding-block: 36px 44px }
+.brand { display: flex; align-items: center; gap: 10px; color: #c4fe7a; font-weight: 700; font-size: 1.2rem; letter-spacing: -.025em }
+.brand svg { flex: none }
+.protocol { color: #d1e5df; font-weight: 400; white-space: nowrap }
+h1 { font-size: clamp(2.65rem, 6vw, 4.2rem); line-height: 1.1; letter-spacing: -.04em; margin: 22px 0 12px }
+header p { color: #d1e5df; font-size: 1.075rem; max-width: 28em; text-wrap: balance }
+h2, h3 { font-size: 1.55rem; line-height: 1.25; letter-spacing: -.025em }
+h2 { margin: 36px 0 8px }
+p, footer { color: #445e5f }
+.notice { margin-top: 6px; font-size: .94rem }
+.boards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px }
+article {
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding: clamp(20px, 3vw, 30px); background: white;
+  border: 1px solid #ccd7d0; border-radius: 16px;
+}
+article svg, .touch-link { height: 70px; margin-bottom: 16px }
+.touch-link { display: flex; align-items: center; gap: 16px; font-size: .92rem; font-weight: 600 }
+.touch-link img { height: 100%; width: auto; border: 5px solid #112d30; border-radius: 7px }
+.spec { color: #112d30; margin-top: 6px; overflow-wrap: anywhere }
+.size { font-weight: 650; color: #086860; margin: 2px 0 14px }
+esp-web-install-button { display: block; width: 100%; margin-top: auto; padding-top: 24px }
+button {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  width: 100%; color: white; background: #086860; border: 0; border-radius: 9px;
+  padding: 13px 17px; cursor: pointer; font: inherit; font-weight: 650;
+}
+button span { font-size: 1.4rem; line-height: 1; color: #c4fe7a }
+button:hover { background: #064a48 }
+:focus-visible { outline: 3px solid #c75d00; outline-offset: 4px }
+esp-web-install-button:not(:defined), .boards:has(esp-web-install-button:defined) + .fallback { display: none }
+.fallback { margin-top: 18px; color: #812e05 }
+#updates { scroll-margin: 24px; max-width: 75ch }
+#updates p + p { margin-top: 10px }
+#touch { scroll-margin: 24px; margin: 42px 0; padding-top: 30px; border-top: 1px solid #c8d1cc }
+#touch h2 { margin-top: 0 }
+.previews {
+  display: grid; grid-template-columns: minmax(0, 1.72fr) minmax(280px, 1fr);
+  column-gap: 24px; margin-top: 22px;
+}
+.previews label {
+  grid-column: 2; display: grid; grid-template-columns: auto 1fr; column-gap: 10px;
+  padding: 10px 12px; cursor: pointer; align-content: center;
+  border-left: 3px solid transparent;
+}
+.previews input { margin: 4px 0 0; width: 16px; height: 16px; accent-color: #086860 }
+.previews span { font-weight: 650 }
+.previews small { grid-column: 2; font-size: .88rem; color: #445e5f; line-height: 1.4 }
+.previews label:hover { background: #e9eee6 }
+.previews label:has(:checked) { background: #e0eee6; border-color: #086860 }
+.previews a {
+  grid-column: 1; grid-row: 1 / span 4; align-self: center; cursor: zoom-in;
+  border: 10px solid #142224; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 8px 18px #112d3024;
+}
+.previews label:not(:has(:checked)) + a { display: none }
+.previews img { display: block; width: 100%; height: auto }
+details { border-bottom: 1px solid #c8d1cc }
+summary { cursor: pointer; padding: 17px 0; font-weight: 620 }
+details p { max-width: 74ch; margin: 0 0 16px }
+a, summary:hover { color: #086860 }
+footer { font-size: .9rem; padding: 28px 0 44px }
+footer p + p { margin-top: 12px; max-width: 80ch }
+@media (max-width: 1150px) {
+  header { background-size: 42% 90%; background-position: right top }
+  header p { max-width: 55% }
+}
+@media (max-width: 760px) {
+  .boards { grid-template-columns: 1fr }
+  header { background-size: 42% 84px; background-position: right top }
+  header .wrap { padding-block: 24px 30px }
+  header p { max-width: 100%; font-size: 1rem }
+  h1 { margin-top: 28px }
+  h2 { margin-top: 26px }
+  article svg, .touch-link { height: 58px }
+  .previews { grid-template-columns: 1fr 1fr; gap: 4px }
+  .previews a { grid-column: 1 / -1; grid-row: 1; margin-bottom: 12px; border-width: 7px }
+  .previews label { grid-column: auto; align-content: start }
+}
+@media (max-width: 600px) {
+  header { background-image: none }
+  .brand { font-size: 1rem }
+  h1 { font-size: clamp(1.9rem, 9.6vw, 2.65rem) }
+  .previews { grid-template-columns: 1fr }
+  .previews label { padding: 8px 12px }
+}

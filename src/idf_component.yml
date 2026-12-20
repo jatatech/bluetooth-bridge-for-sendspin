@@ -1,0 +1,10 @@
+dependencies:
+  idf: ">=6.1,<6.2"
+  sendspin/sendspin-cpp:
+    git: https://github.com/Sendspin/sendspin-cpp.git
+    version: aaf82f90133f5b03efd4342299c740e92f0f0652
+  bblanchon/arduinojson: "^7.4.3"
+  espressif/mdns: "^1.8.2"
+  espressif/esp_codec_dev: "^1.6.0"
+  espressif/esp_lcd_touch_gt911: "^1.2.0"
+  lvgl/lvgl: "^9.2.0"

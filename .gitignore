@@ -1,0 +1,17 @@
+# PlatformIO and ESP-IDF build products
+/.pio/
+/.pio-core/
+/build/
+/managed_components/
+/sdkconfig
+/sdkconfig.s31
+/sdkconfig.touch
+/sdkconfig*.old
+
+# Local tools and settings
+.vscode/
+.venv/
+__pycache__/
+.DS_Store
+.env
+.env.local

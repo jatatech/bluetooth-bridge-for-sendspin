@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="USB firmware installer for Bluetooth Bridge and Touch Bridge for Sendspin on ESP32-S31.">
+  <title>Bluetooth Bridge for Sendspin · Firmware installer</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23112d30'/%3E%3Cpath stroke='%23c4fe7a' stroke-width='3' stroke-linecap='round' d='M6 14v4m5-9v14m5-18v22m5-15v8m5-6v4'/%3E%3C/svg%3E">
+  <script type="module" src="esp-web-tools/install-button.js"></script>
+  <script defer src="stats.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <svg width="32" height="30" viewBox="0 0 32 30" aria-hidden="true">
+          <path stroke="currentColor" stroke-width="3.5" stroke-linecap="round" d="M3 13v4m6-10v16m7-20v24m7-17v10m6-7v4"/>
+        </svg>
+        <span>Bluetooth Bridge <span class="protocol">for Sendspin</span></span>
+      </div>
+      <h1>Firmware installer</h1>
+      <p>Connect a Bluetooth speaker to Music Assistant with an ESP32-S31.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <h2>Choose your board</h2>
+    <p class="notice">Both boards appear as ESP32-S31 over USB. Check the model and flash size before installing.</p>
+    <div class="boards">
+      <article>
+        <svg viewBox="0 0 132 84" aria-hidden="true">
+          <defs>
+            <pattern id="pads" width="9" height="8" patternUnits="userSpaceOnUse">
+              <circle cx="4.5" cy="4" r="3.2" fill="#edcf91"/><circle cx="4.5" cy="4" r="1.6" fill="#173b38"/>
+            </pattern>
+          </defs>
+          <rect x="10" y="10" width="117" height="64" rx="5" fill="#17645d"/>
+          <path fill="url(#pads)" d="M18 16h99v8H18zM18 60h99v8H18z"/>
+          <path fill="#112d30" d="M61 23h66v38H61zM33 36h14v12H33z"/>
+          <path fill="none" stroke="#e9c387" stroke-width="2" d="M109 28h13v6h-13v6h13v6h-13v6h13v6"/>
+          <rect x="65" y="24" width="40" height="36" rx="2" fill="#c4d4cc"/>
+          <path d="M69 29h19m-19 4h11m-11 4h15m6 17h10v-10H90z" stroke="#718c87" fill="none"/>
+          <rect x="4" y="32" width="21" height="20" rx="3" fill="#b3c9c3"/>
+          <path stroke="#ecf4ef" stroke-width="2" d="M6 35h17M6 49h17"/>
+          <path stroke="#cafc82" stroke-width="4" d="M32 29h5m13 25h6"/>
+          <path stroke="#b1c2b7" stroke-width="4" d="M32 54h5m13-25h6m-3 7h5m-5 6h5"/>
+        </svg>
+        <h3>Bluetooth Bridge</h3>
+        <p class="spec">ESP32-S31 with PSRAM</p>
+        <p class="size">32 MB flash</p>
+        <p>One Bluetooth speaker or headset.</p>
+        <esp-web-install-button manifest="s31/manifest.json">
+          <button slot="activate">Connect Bluetooth Bridge <span aria-hidden="true">→</span></button>
+          <span slot="unsupported">Open this page in Chrome or Edge on a computer to connect.</span>
+          <span slot="not-allowed">Open the installer over HTTPS or on localhost to connect.</span>
+        </esp-web-install-button>
+      </article>
+      <article>
+        <h3>Touch Bridge</h3>
+        <p class="spec">Waveshare ESP32-S31-Touch-LCD-4.3C</p>
+        <p class="size">16 MB flash · N16R16</p>
+        <p>Built-in speaker, Bluetooth audio and touchscreen controls.</p>
+        <esp-web-install-button manifest="touch/manifest.json">
+          <button slot="activate">Connect Touch Bridge <span aria-hidden="true">→</span></button>
+          <span slot="unsupported">Open this page in Chrome or Edge on a computer to connect.</span>
+          <span slot="not-allowed">Open the installer over HTTPS or on localhost to connect.</span>
+        </esp-web-install-button>
+      </article>
+    </div>
+    <p class="fallback">If the USB buttons don’t appear, enable JavaScript and reload in Chrome or Edge on a computer.</p>
+    <section id="updates" aria-labelledby="updates-title">
+      <h2 id="updates-title">Update over Wi-Fi</h2>
+      <p>Open <strong>Firmware</strong> on the bridge’s web page or <strong>Settings → Firmware</strong> on the touchscreen. Select <strong>Install update</strong> and keep the bridge powered until it restarts.</p>
+    </section>
+    <section id="touch" aria-labelledby="touch-title">
+      <h2 id="touch-title">Touchscreen preview</h2>
+      <div class="previews" role="radiogroup" aria-label="Touchscreen preview">
+        <label>
+          <input type="radio" name="screen" checked>
+          <span>Now playing</span>
+          <small>Skip a track, pause or change the volume.</small>
+        </label>
+        <a href="screens/player.png" target="_blank" rel="noopener">
+          <img src="screens/player.png" width="800" height="480" alt="Open full-size player with album cover, track details and playback controls">
+        </a>
+        <label>
+          <input type="radio" name="screen">
+          <span>Listening</span>
+          <small>After eight seconds the controls disappear. Tap the display to bring them back.</small>
+        </label>
+        <a href="screens/listening.png" target="_blank" rel="noopener">
+          <img src="screens/listening.png" width="800" height="480" alt="Open full-size listening screen with centred cover art and track progress">
+        </a>
+        <label>
+          <input type="radio" name="screen">
+          <span>Control panel</span>
+          <small>Turn off both audio outputs to control music in another room.</small>
+        </label>
+        <a href="screens/control-panel.png" target="_blank" rel="noopener">
+          <img src="screens/control-panel.png" width="800" height="480" alt="Open full-size control panel showing the living room group and its volume">
+        </a>
+        <label>
+          <input type="radio" name="screen">
+          <span>Sound &amp; display</span>
+          <small>Choose where to play audio and adjust the backlight.</small>
+        </label>
+        <a href="screens/sound-display.png" target="_blank" rel="noopener">
+          <img src="screens/sound-display.png" width="800" height="480" alt="Open full-size settings with speaker switches and brightness slider">
+        </a>
+      </div>
+    </section>
+    <h2>Setup &amp; help</h2>
+    <details>
+      <summary>How do I install the firmware?</summary>
+      <p>Connect the board with a USB data cable. In desktop Chrome or Edge, choose <strong>Connect</strong> for your board, select the serial port and choose <strong>Install</strong>.</p>
+      <p>Leave <strong>Erase device</strong> unchecked to keep your settings and pairings.</p>
+    </details>
+    <details>
+      <summary>How do I connect to Wi-Fi?</summary>
+      <p>On Touch, open <strong>Settings → Setup</strong>. On either board, you can join the open <strong>bridge-xxxxxx</strong> Wi-Fi network and go to <a href="http://192.168.4.1/" target="_blank" rel="noopener noreferrer">192.168.4.1</a>.</p>
+      <p>Set up in a private place. Anyone who can reach the bridge on your network can change its settings.</p>
+    </details>
+    <details>
+      <summary>What if my Wi-Fi changes?</summary>
+      <p>Restart the bridge. If it can’t connect within 30 seconds, the setup network opens for 10 minutes or until it connects. Restart again if you need more time.</p>
+    </details>
+    <details>
+      <summary>How do I connect to Music Assistant?</summary>
+      <p>Enter your 2.4 GHz WPA2 Wi-Fi details and Sendspin server hostname or IP address. The default port is <strong>8927</strong>. Save and restart. Rejoin your usual Wi-Fi and open <strong>http://bridge-xxxxxx.local/</strong> using the six characters from the setup network.</p>
+      <p>For Bluetooth, put the speaker in pairing mode, enable Bluetooth output on Touch if needed, scan and connect. Allow Sendspin pairing for five minutes, choose your bridge on the server and enter the six digits shown on the bridge. Start playback at low volume.</p>
+    </details>
+    <details>
+      <summary>My board won’t connect</summary>
+      <p>Close other serial monitors and check that the cable carries data. Try another USB port. If initialisation fails, hold BOOT, tap Reset and release BOOT, then retry. After flashing, press Reset if the bridge doesn’t restart.</p>
+    </details>
+    <footer>
+      <p>USB installation via <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a> · <a href="third-party-notices.txt">Third-party notices</a></p>
+      <p>Cloudflare Web Analytics measures visits to this page. Successful installs are counted separately by board and method (USB or Wi-Fi). The counters receive no device IDs, settings or pairing details.</p>
+      <p><a href="https://www.sendspin-audio.com/licensing/">Sendspin</a> is a trademark of the Open Home Foundation. This independent community project is not affiliated with, endorsed by or certified by the Open Home Foundation.</p>
+    </footer>
+  </main>
+</body>
+</html>

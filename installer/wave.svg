@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 260" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="ink">
+      <stop stop-color="#112d30"/>
+      <stop offset=".38" stop-color="#61c7a3"/>
+      <stop offset=".7" stop-color="#c4fe7a"/>
+      <stop offset="1" stop-color="#72d8ad"/>
+    </linearGradient>
+    <path id="curve" d="M0 157C125 157 116 90 177 90S250 252 311 252 389 14 460 14 537 160 600 160"/>
+    <g id="traces">
+      <use xlink:href="#curve"/>
+      <use xlink:href="#curve" transform="matrix(1 0 0 .95 6 7)"/>
+      <use xlink:href="#curve" transform="matrix(1 0 0 .90 12 14)"/>
+      <use xlink:href="#curve" transform="matrix(1 0 0 .85 18 21)"/>
+      <use xlink:href="#curve" transform="matrix(1 0 0 .80 24 28)"/>
+      <use xlink:href="#curve" transform="matrix(1 0 0 .75 30 35)"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="url(#ink)" stroke-width="1.6">
+    <use xlink:href="#traces"/>
+    <use xlink:href="#traces" transform="matrix(1 0 0 .70 36 42)"/>
+    <use xlink:href="#traces" transform="matrix(1 0 0 .49 72 71)"/>
+    <use xlink:href="#traces" transform="matrix(1 0 0 .34 108 92)"/>
+  </g>
+</svg>

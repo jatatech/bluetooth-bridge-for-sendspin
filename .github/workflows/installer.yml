@@ -1,0 +1,67 @@
+name: Publish bridge installer
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref_type == 'tag'
+    env:
+      BRIDGE_VERSION: ${{ github.ref_name }}
+      INSTALL_COUNTER_HOST: ${{ vars.INSTALL_COUNTER_HOST }}
+      CF_WEB_ANALYTICS_TOKEN: ${{ vars.CF_WEB_ANALYTICS_TOKEN }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check stable version
+        run: |
+          part='(0|[1-9][0-9]{0,5})'
+          [[ "$BRIDGE_VERSION" =~ ^v$part[.]$part[.]$part$ ]]
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m pip install platformio==6.2.0
+      - run: pio run -e s31 -e touch
+      - run: sh tests/run.sh
+      - run: python installer/build.py
+      - run: node tests/installer.mjs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .pio/pages
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Refuse to replace a newer release
+        run: |
+          latest=$(git tag --list | grep -E '^v(0|[1-9][0-9]{0,5})([.](0|[1-9][0-9]{0,5})){2}$' | sort -V | tail -1)
+          test "$GITHUB_REF_NAME" = "$latest"
+          test "$(git rev-list -1 "refs/tags/$latest")" = "$GITHUB_SHA"
+      - uses: actions/deploy-pages@v4
+        id: deployment
