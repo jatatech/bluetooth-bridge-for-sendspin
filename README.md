@@ -12,14 +12,18 @@ The touchscreen version also works as a remote. Turn off both audio outputs and 
 
 ## Choose a board
 
-| Firmware | Hardware | Audio |
-| --- | --- | --- |
-| Bluetooth Bridge | ESP32-S31 with 32 MB flash and PSRAM | One Bluetooth speaker or headset |
-| Touch Bridge | Waveshare ESP32-S31-Touch-LCD-4.3C, N16R16 (16 MB flash, 16 MB PSRAM) | Built-in speaker, Bluetooth, both or neither |
+| Firmware | Waveshare board | Audio | Where to buy |
+| --- | --- | --- | --- |
+| Bluetooth Bridge | ESP32-S31-Zero with **32 MB flash** (N32R16 or N32R32) | One Bluetooth speaker or headset | [AliExpress](https://www.aliexpress.com/item/1005013549669646.html) · [Waveshare](https://www.waveshare.com/esp32-s31-zero.htm) |
+| Touch Bridge | ESP32-S31-Touch-LCD-4.3C **N16R16** (16 MB flash, 16 MB PSRAM) | Built-in speaker, Bluetooth, both or neither | [AliExpress](https://www.aliexpress.com/item/1005013555342597.html) · [Waveshare](https://www.waveshare.com/esp32-s31-touch-lcd-4.3c.htm) |
 
-Both boards report the same chip over USB. Check the flash size and model before installing. For Bluetooth, use a Classic A2DP device that supports SBC and either Just Works pairing or PIN `0000`.
+Choose **ESP32-S31** when ordering. The similarly named ESP32-S3 won’t work. On the Zero, the **N32** in the model number means 32 MB of flash.
+
+For Bluetooth, use a Classic A2DP device that supports SBC and either Just Works pairing or PIN `0000`.
 
 ## Install
+
+Both boards report the same chip over USB. Check the flash size and model before installing.
 
 Open the [firmware installer](https://jatatech.github.io/bluetooth-bridge-for-sendspin/) in desktop Chrome or Edge. Connect the board with a USB data cable, choose **Connect** for your board, select the serial port and choose **Install**.
 
